@@ -55,6 +55,7 @@ All changes will be implemented in `src/startHTTPServer.hono.ts` and tested in `
         *   Handle connection lifecycle (onConnect, onClose)
         *   Clean up resources on disconnect
         *   Support POST to /messages endpoint for bidirectional communication
+        *   Handle transport cleanup automatically on connection close
     *   **Stream Handler:**
         *   Handle POST requests with JSON body
         *   Create StreamableHTTPServerTransport
@@ -101,21 +102,18 @@ All changes will be implemented in `src/startHTTPServer.hono.ts` and tested in `
 *   **Functional Requirements:**
     *   **startHTTPServer Function:**
         *   Accept same parameters as original (except host/port)
-        *   Return configured Hono app instance
+        *   Return configured Hono app instance directly
         *   Initialize all middleware and routes
         *   Maintain transport tracking structures
         *   Remove http.createServer and listen logic
-    *   **Return Object:**
-        *   Include close() method for cleanup
-        *   Clean up all active transports
-        *   No longer manage server lifecycle
+        *   No wrapper object or close() method needed
     *   **bin/mcp-proxy.ts Updates:**
         *   Install @hono/node-server dependency
         *   Import serve from @hono/node-server
         *   Create Node.js server from Hono app
         *   Handle host/port configuration
         *   Maintain existing CLI interface
-*   **Review:** The exported function must maintain API compatibility while returning a Hono app instead of SSEServer type (see original function signature lines 234-256).
+*   **Review:** The exported function signature changes from returning `SSEServer` to returning a plain `Hono` app instance. This is a breaking change but necessary for runtime agnosticism.
 
 ### Step 6: Modernize the Testing Strategy
 

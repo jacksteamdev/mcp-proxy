@@ -51,7 +51,7 @@ graph TD
 *   **Route Handlers:** The `/ping`, `/sse`, and `/mcp` endpoints will each have their own route handler, completely rewritten to use Hono's native APIs:
     *   **SSE Handler:** Will use Hono's `streamSSE()` for efficient server-sent events.
     *   **Stream Handler:** Will leverage Hono's streaming response capabilities.
-*   **Runtime Agnosticism:** The final exported `startHTTPServer` function will return a Hono instance. This instance can then be served by a runtime-specific adapter, such as `@hono/node-server` for Node.js or directly used in a Cloudflare Worker.
+*   **Runtime Agnosticism:** The final exported `startHTTPServer` function will return a Hono instance directly, without any wrapper object or close method. This instance can then be served by a runtime-specific adapter, such as `@hono/node-server` for Node.js or directly used in a Cloudflare Worker.
 
 ### 2. Implementation Plan
 
@@ -77,9 +77,9 @@ This is the most critical part of the migration. The `handleSSERequest` and `han
 
 #### Step 4: Update Server Lifecycle
 
-1.  Modify the `startHTTPServer` function to no longer create an `http.createServer` instance. Instead, it will configure and return the Hono application instance.
+1.  Modify the `startHTTPServer` function to no longer create an `http.createServer` instance. Instead, it will configure and return the Hono application instance directly.
 2.  Update `src/bin/mcp-proxy.ts` to use `@hono/node-server` to serve the Hono app returned by `startHTTPServer`.
-3.  Update the `close` function to be a no-op, as the server lifecycle will be managed by the runtime-specific adapter. The transport cleanup logic will still be necessary.
+3.  Remove the `close` method requirement entirely, as server lifecycle management is the responsibility of the runtime adapter. Transport cleanup will be handled internally when connections are closed.
 
 #### Step 5: Testing
 
